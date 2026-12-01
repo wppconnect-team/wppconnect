@@ -38,7 +38,9 @@ describe('Base64 MIME type', () => {
         null
       );
       assert.strictEqual(
-        base64MimeType('data:text/plain' + lineEnd + 'data:image/png;base64,AA=='),
+        base64MimeType(
+          'data:text/plain' + lineEnd + 'data:image/png;base64,AA=='
+        ),
         'image/png'
       );
     }
