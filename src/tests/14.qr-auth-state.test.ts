@@ -25,6 +25,7 @@ import { isInsideChat } from '../controllers/auth';
 class SessionPage {
   registered = false;
   ready = true;
+  mode?: string;
   evaluations = 0;
   isClosed() {
     return false;
@@ -37,6 +38,7 @@ class SessionPage {
           isRegistered: () => this.registered,
           isMainReady: () => this.ready,
         },
+        whatsapp: this.mode ? { Stream: { mode: this.mode } } : undefined,
       },
     });
   }
@@ -120,6 +122,29 @@ describe('QR session chat readiness', () => {
     await client.checkChat();
     assert.strictEqual(client.inChat, false);
     assert.deepStrictEqual(statuses, []);
+  });
+
+  it('accepts a registered MAIN stream when the ready event was missed', async () => {
+    const page = new SessionPage();
+    page.ready = false;
+    page.mode = 'MAIN';
+    const client = new SessionHost(page as unknown as Page, 'missed-ready');
+    const statuses: string[] = [];
+    client.statusFind = (status) => statuses.push(status);
+
+    await client.checkChat();
+    assert.deepStrictEqual(statuses, []);
+
+    page.registered = true;
+    page.mode = 'SYNCING';
+    await client.checkChat();
+    assert.deepStrictEqual(statuses, []);
+
+    page.mode = 'MAIN';
+    client.begin();
+    assert.strictEqual(await client.waitForInChat(), true);
+    await client.checkChat();
+    assert.deepStrictEqual(statuses, ['inChat']);
   });
 
   it('requires registration and ready state together in one page evaluation', async () => {
