@@ -71,11 +71,14 @@ export const needsToScan = async (waPage: puppeteer.Page) => {
 };
 
 export const isInsideChat = async (waPage: puppeteer.Page) => {
-  // Some WhatsApp versions report main_ready while still showing the QR screen.
-  // Read both conditions in the same document before treating it as a chat.
-  return await waPage.evaluate(
-    () => WPP.conn.isRegistered() && WPP.conn.isMainReady()
-  );
+  return await waPage.evaluate(() => {
+    // main_ready can fire on the QR screen, so registration is still required.
+    // The native stream can reach MAIN even when the ready event was missed.
+    return (
+      WPP.conn.isRegistered() &&
+      (WPP.conn.isMainReady() || WPP.whatsapp?.Stream?.mode === 'MAIN')
+    );
+  });
 };
 
 export const isConnectingToPhone = async (waPage: puppeteer.Page) => {
