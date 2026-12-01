@@ -124,7 +124,7 @@
     "tmp": "^0.2.7",
     "tree-kill": "^1.2.2",
     "winston": "^3.19.0",
-    "ws": "^8.21.3"
+    "ws": "^8.23.1"
   },
   "overrides": {
     "serialize-javascript": "7.1.4"
