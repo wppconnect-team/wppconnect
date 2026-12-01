@@ -16,15 +16,19 @@
  */
 
 export function base64MimeType(encoded: string) {
-  let result = null;
   if (typeof encoded !== 'string') {
-    return result;
+    return null;
   }
 
-  const mime = encoded.match(/data:([a-zA-Z0-9]+\/[a-zA-Z0-9-.+]+).*,.*/);
-  if (mime && mime.length) {
-    result = mime[1];
+  // A data URL must have its MIME type and comma on the same line.
+  // Look for the delimiter once per line instead of backtracking through it.
+  const pattern = /data:([a-zA-Z0-9]+\/[a-zA-Z0-9-.+]+)/;
+  for (const line of encoded.split(/[\n\r\u2028\u2029]/)) {
+    const comma = line.lastIndexOf(',');
+    if (comma === -1) continue;
+    const mime = pattern.exec(line.slice(0, comma));
+    if (mime) return mime[1];
   }
 
-  return result;
+  return null;
 }
