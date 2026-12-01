@@ -21,8 +21,11 @@ export function base64MimeType(encoded: string) {
     return result;
   }
 
-  const mime = encoded.match(/data:([a-zA-Z0-9]+\/[a-zA-Z0-9-.+]+).*,.*/);
-  if (mime && mime.length) {
+  // Match the MIME type on its own and look for the comma separately: a
+  // trailing `.*,.*` in the pattern backtracks quadratically when the input
+  // has no comma, which blocks the event loop on large base64 strings.
+  const mime = /data:([a-zA-Z0-9]+\/[a-zA-Z0-9-.+]+)/.exec(encoded);
+  if (mime && encoded.indexOf(',', mime.index + mime[0].length) !== -1) {
     result = mime[1];
   }
 
