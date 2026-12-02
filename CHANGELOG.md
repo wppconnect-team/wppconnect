@@ -1,3 +1,21 @@
+## <small>2.4.8 (2026-12-01)</small>
+
+### Bug Fixes
+
+- detect registered chat when the ready event is missed ([b07d5d3](https://github.com/wppconnect-team/wppconnect/commit/b07d5d3))
+- **helpers:** preserve base64 MIME parsing with a bounded scan ([1c0fc8d](https://github.com/wppconnect-team/wppconnect/commit/1c0fc8d))
+- **wapi:** drop live collections in \_serializeRawObj (#2989) ([b9445c5](https://github.com/wppconnect-team/wppconnect/commit/b9445c5)), closes [#2989](https://github.com/wppconnect-team/wppconnect/issues/2989)
+
+### Build System
+
+- **deps-dev:** update dependency @babel/core to ^7.29.16 ([d08dbdf](https://github.com/wppconnect-team/wppconnect/commit/d08dbdf))
+- **deps-dev:** update dependency eslint to v10.16.0 (#2990) ([6a6b63d](https://github.com/wppconnect-team/wppconnect/commit/6a6b63d)), closes [#2990](https://github.com/wppconnect-team/wppconnect/issues/2990)
+- **deps:** update dependency ws to v8.23.0 [security] (#2999) ([2eff0c2](https://github.com/wppconnect-team/wppconnect/commit/2eff0c2)), closes [#2999](https://github.com/wppconnect-team/wppconnect/issues/2999)
+
+### Chores
+
+- **deps:** update @wppconnect/wa-js to 4.8.6 (#2995) ([96d88b3](https://github.com/wppconnect-team/wppconnect/commit/96d88b3)), closes [#2995](https://github.com/wppconnect-team/wppconnect/issues/2995)
+
 ## <small>2.4.7 (2026-11-26)</small>
 
 ### Bug Fixes
