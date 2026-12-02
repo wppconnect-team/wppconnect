@@ -18,7 +18,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v6.5.0
         with:
-          node-version: 24.22.3
+          node-version: 24.23.0
 
       - name: Get npm cache directory
         id: npm-cache
