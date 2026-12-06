@@ -132,7 +132,7 @@
     "serialize-javascript": "7.1.4"
   },
   "optionalDependencies": {
-    "@img/sharp-win32-x64": "^0.35.5",
+    "@img/sharp-win32-x64": "^0.35.6",
     "fsevents": "^2.3.3"
   },
   "directories": {
