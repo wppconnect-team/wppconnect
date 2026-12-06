@@ -5,6 +5,8 @@ import headerPlugin from '@tony.ganchev/eslint-plugin-header';
 import prettierPlugin from 'eslint-plugin-prettier';
 import prettierConfig from 'eslint-config-prettier';
 import globals from 'globals';
+import nodeSecurity from 'eslint-plugin-node-security';
+import secureCoding from 'eslint-plugin-secure-coding';
 
 const licenseHeader = [
   '',
@@ -110,6 +112,41 @@ export default tseslint.config(
     files: ['src/lib/**/webpack.*.js', 'src/lib/**/gulpfile.js'],
     languageOptions: {
       globals: globals.node,
+    },
+  },
+
+  // ─── Security rules (eslint-plugin-node-security, eslint-plugin-secure-coding) ─
+  // Library code only: the tests build throwaway sandboxes with `new Function`.
+  {
+    files: ['src/**/*.ts'],
+    ignores: ['src/tests/**'],
+    plugins: {
+      'node-security': nodeSecurity,
+      'secure-coding': secureCoding,
+    },
+    rules: {
+      // Regex whose backtracking is super-linear (ReDoS)
+      'secure-coding/no-redos-vulnerable-regex': 'error',
+      // RegExp built from a variable, so the pattern is attacker-shaped
+      'secure-coding/no-unsafe-regex-construction': 'error',
+      // Secrets, tokens and keys written to logs or responses
+      'secure-coding/no-sensitive-data-exposure': 'error',
+      // Unsanitised input written to logs (forged log lines)
+      'secure-coding/no-log-injection': 'error',
+      // Untrusted data passed to JSON/YAML-style unsafe deserializers
+      'secure-coding/no-unsafe-deserialization': 'error',
+      // eval / new Function / vm on a non-literal string
+      'node-security/detect-eval-with-expression': 'error',
+      // child_process calls with a command built at runtime
+      'node-security/detect-child-process': 'error',
+      // Secrets or tokens compared with === instead of timingSafeEqual
+      'node-security/no-timing-unsafe-compare': 'error',
+      // rejectUnauthorized: false and other TLS-verification bypasses
+      'node-security/no-self-signed-certs': 'error',
+      // zlib/unzip without an output cap (decompression bombs)
+      'node-security/no-unbounded-decompression': 'error',
+      // Readable streams piped without an 'error' handler (crashes the process)
+      'node-security/require-stream-error-handler': 'error',
     },
   },
 
