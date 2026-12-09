@@ -542,30 +542,32 @@ export class HostLayer {
     // deviceSyncTimeout is the whole login wait budget; the readiness probe
     // must not outlive it. A non-positive value keeps the previous behavior
     // of waiting without a deadline.
+    const timeout = this.options.deviceSyncTimeout;
     const deadline =
-      this.options.deviceSyncTimeout > 0
-        ? Date.now() + this.options.deviceSyncTimeout
-        : null;
+      Number.isFinite(timeout) && timeout > 0 ? Date.now() + timeout : null;
 
     while (!this.page.isClosed() && this.isLogged && !this.isInChat) {
-      const remaining = deadline === null ? Infinity : deadline - Date.now();
-      if (remaining <= 0) {
-        return false;
-      }
-
-      // Never sleep past the configured deadline.
-      await sleep(Math.min(1000, remaining));
-
       const budget = deadline === null ? undefined : deadline - Date.now();
       if (budget !== undefined && budget <= 0) {
-        return false;
+        break;
       }
 
       // main_ready may already have fired on the QR screen, so pairing can
       // finish without another event. Publish only the verified transition.
-      // The probe shares the remaining budget so a page that stops answering
-      // cannot hold the wait past deviceSyncTimeout.
+      // Try the first probe before sleeping, even when the budget is short.
       await this.checkInChat(budget);
+
+      const delay =
+        deadline === null ? 1000 : Math.min(1000, deadline - Date.now());
+      if (
+        delay <= 0 ||
+        this.isInChat ||
+        !this.isLogged ||
+        this.page.isClosed()
+      ) {
+        break;
+      }
+      await sleep(delay);
     }
     return this.isInChat;
   }

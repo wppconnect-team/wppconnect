@@ -186,14 +186,27 @@ describe('QR session chat readiness', () => {
     page.registered = true;
     page.hang = true;
     const client = new SessionHost(page as unknown as Page, 'hung-probe', {
-      deviceSyncTimeout: 50,
+      deviceSyncTimeout: 250,
     });
     client.begin();
     const started = Date.now();
 
     assert.strictEqual(await client.waitForInChat(), false);
     assert.ok(Date.now() - started < 3000);
+    assert.strictEqual(page.evaluations, 1);
     assert.strictEqual(client.inChat, false);
+  });
+
+  it('checks for readiness when the sync budget is shorter than the polling interval', async () => {
+    const page = new SessionPage();
+    page.registered = true;
+    const client = new SessionHost(page as unknown as Page, 'short-budget', {
+      deviceSyncTimeout: 250,
+    });
+    client.begin();
+
+    assert.strictEqual(await client.waitForInChat(), true);
+    assert.strictEqual(page.evaluations, 1);
   });
 
   it('waits for a slow but answering page inside the deviceSyncTimeout budget', async function () {
