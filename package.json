@@ -81,7 +81,7 @@
     "conventional-changelog-cli": "^5.0.0",
     "eslint": "10.16.0",
     "eslint-config-prettier": "^10.1.9",
-    "eslint-plugin-node-security": "^6.4.0",
+    "eslint-plugin-node-security": "^6.4.2",
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-secure-coding": "^6.5.10",
     "globals": "^17.14.0",
