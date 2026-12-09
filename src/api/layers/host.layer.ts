@@ -20,6 +20,7 @@ import { Logger } from 'winston';
 import { CreateConfig, defaultOptions } from '../../config/create-config';
 import {
   asciiQr,
+  ChatReadinessTimeoutError,
   isAuthenticated,
   isInsideChat,
   needsToScan,
@@ -415,8 +416,23 @@ export class HostLayer {
     );
   }
 
-  protected async checkInChat() {
-    const inChat = await isInsideChat(this.page).catch(() => null);
+  protected async checkInChat(timeoutMs?: number) {
+    let inChat: boolean | null;
+
+    try {
+      inChat = await isInsideChat(this.page, timeoutMs);
+    } catch (error) {
+      if (error instanceof ChatReadinessTimeoutError) {
+        // A probe the page did not answer says nothing about the session.
+        // Keep the last known state so a slow page cannot look like a logout.
+        this.log('warn', 'Chat readiness check timed out', {
+          timeout: error.timeoutMs,
+        });
+        return;
+      }
+      inChat = null;
+    }
+
     const wasInChat = this.isInChat;
     this.isInChat = !!inChat;
 
@@ -523,20 +539,33 @@ export class HostLayer {
       return false;
     }
 
-    const start = Date.now();
+    // deviceSyncTimeout is the whole login wait budget; the readiness probe
+    // must not outlive it. A non-positive value keeps the previous behavior
+    // of waiting without a deadline.
+    const deadline =
+      this.options.deviceSyncTimeout > 0
+        ? Date.now() + this.options.deviceSyncTimeout
+        : null;
 
     while (!this.page.isClosed() && this.isLogged && !this.isInChat) {
-      if (
-        this.options.deviceSyncTimeout > 0 &&
-        Date.now() - start >= this.options.deviceSyncTimeout
-      ) {
+      const remaining = deadline === null ? Infinity : deadline - Date.now();
+      if (remaining <= 0) {
         return false;
       }
 
-      await sleep(1000);
+      // Never sleep past the configured deadline.
+      await sleep(Math.min(1000, remaining));
+
+      const budget = deadline === null ? undefined : deadline - Date.now();
+      if (budget !== undefined && budget <= 0) {
+        return false;
+      }
+
       // main_ready may already have fired on the QR screen, so pairing can
       // finish without another event. Publish only the verified transition.
-      await this.checkInChat();
+      // The probe shares the remaining budget so a page that stops answering
+      // cannot hold the wait past deviceSyncTimeout.
+      await this.checkInChat(budget);
     }
     return this.isInChat;
   }
