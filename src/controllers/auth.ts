@@ -70,8 +70,26 @@ export const needsToScan = async (waPage: puppeteer.Page) => {
   return !connected;
 };
 
-export const isInsideChat = async (waPage: puppeteer.Page) => {
-  return await waPage.evaluate(() => {
+/** The page did not answer the readiness probe before the deadline. */
+export class ChatReadinessTimeoutError extends Error {
+  constructor(readonly timeoutMs: number) {
+    super(`Chat readiness check did not return within ${timeoutMs}ms`);
+    this.name = 'ChatReadinessTimeoutError';
+  }
+}
+
+/**
+ * Checks the live chat readiness flags.
+ *
+ * `timeoutMs` bounds the page round-trip only when the caller has a deadline
+ * (the login wait passes its remaining `deviceSyncTimeout`). Without a
+ * deadline the snapshot waits for the page answer, as before.
+ */
+export const isInsideChat = async (
+  waPage: puppeteer.Page,
+  timeoutMs?: number
+): Promise<boolean> => {
+  const readiness = waPage.evaluate(() => {
     // main_ready can fire on the QR screen, so registration is still required.
     // The native stream can reach MAIN even when the ready event was missed.
     return (
@@ -79,6 +97,29 @@ export const isInsideChat = async (waPage: puppeteer.Page) => {
       (WPP.conn.isMainReady() || WPP.whatsapp?.Stream?.mode === 'MAIN')
     );
   });
+
+  if (!timeoutMs || timeoutMs <= 0) {
+    return await readiness;
+  }
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  try {
+    return await Promise.race([
+      readiness,
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(
+          () => reject(new ChatReadinessTimeoutError(timeoutMs)),
+          timeoutMs
+        );
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+    // A hung page can settle this probe after the deadline: keep it handled
+    // so a late rejection never becomes an unhandled rejection.
+    void readiness.catch(() => undefined);
+  }
 };
 
 export const isConnectingToPhone = async (waPage: puppeteer.Page) => {

@@ -26,12 +26,20 @@ class SessionPage {
   registered = false;
   ready = true;
   mode?: string;
+  hang = false;
+  delayMs = 0;
   evaluations = 0;
   isClosed() {
     return false;
   }
   async evaluate(fn: () => unknown) {
     this.evaluations++;
+    if (this.delayMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, this.delayMs));
+    }
+    if (this.hang) {
+      return new Promise<unknown>(() => undefined);
+    }
     return runInNewContext(`(${fn.toString()})()`, {
       WPP: {
         conn: {
@@ -50,8 +58,8 @@ class SessionHost extends HostLayer {
   protected log(_level?: string, message?: unknown) {
     if (message) this.errors?.push(String(message));
   }
-  checkChat() {
-    return this.checkInChat();
+  checkChat(timeoutMs?: number) {
+    return this.checkInChat(timeoutMs);
   }
   get inChat() {
     return this.isInChat;
@@ -158,5 +166,75 @@ describe('QR session chat readiness', () => {
     page.registered = false;
     assert.strictEqual(await isInsideChat(page as unknown as Page), false);
     assert.strictEqual(page.evaluations, 4);
+  });
+
+  it('bounds a readiness probe the page never answers', async () => {
+    const page = new SessionPage();
+    page.registered = true;
+    page.hang = true;
+    const started = Date.now();
+
+    await assert.rejects(
+      () => isInsideChat(page as unknown as Page, 25),
+      (error: Error) => error.name === 'ChatReadinessTimeoutError'
+    );
+    assert.ok(Date.now() - started < 2000);
+  });
+
+  it('honors deviceSyncTimeout while the page stops answering readiness probes', async () => {
+    const page = new SessionPage();
+    page.registered = true;
+    page.hang = true;
+    const client = new SessionHost(page as unknown as Page, 'hung-probe', {
+      deviceSyncTimeout: 250,
+    });
+    client.begin();
+    const started = Date.now();
+
+    assert.strictEqual(await client.waitForInChat(), false);
+    assert.ok(Date.now() - started < 3000);
+    assert.strictEqual(page.evaluations, 1);
+    assert.strictEqual(client.inChat, false);
+  });
+
+  it('checks for readiness when the sync budget is shorter than the polling interval', async () => {
+    const page = new SessionPage();
+    page.registered = true;
+    const client = new SessionHost(page as unknown as Page, 'short-budget', {
+      deviceSyncTimeout: 250,
+    });
+    client.begin();
+
+    assert.strictEqual(await client.waitForInChat(), true);
+    assert.strictEqual(page.evaluations, 1);
+  });
+
+  it('waits for a slow but answering page inside the deviceSyncTimeout budget', async function () {
+    this.timeout(10000);
+    const page = new SessionPage();
+    page.registered = true;
+    // A renderer still busy with the sync can answer after the poll interval.
+    page.delayMs = 1400;
+    const client = new SessionHost(page as unknown as Page, 'slow-probe', {
+      deviceSyncTimeout: 6000,
+    });
+    client.begin();
+    const started = Date.now();
+
+    assert.strictEqual(await client.waitForInChat(), true);
+    assert.ok(Date.now() - started < 6000);
+    assert.strictEqual(client.inChat, true);
+  });
+
+  it('keeps the last known state when a readiness probe times out', async () => {
+    const page = new SessionPage();
+    page.registered = true;
+    const client = new SessionHost(page as unknown as Page, 'preserve-state');
+    await client.checkChat();
+    assert.strictEqual(client.inChat, true);
+
+    page.hang = true;
+    await client.checkChat(20);
+    assert.strictEqual(client.inChat, true);
   });
 });
