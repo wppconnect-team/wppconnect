@@ -59,7 +59,7 @@
   },
   "homepage": "https://github.com/wppconnect-team/wppconnect#readme",
   "devDependencies": {
-    "@babel/core": "^7.29.17",
+    "@babel/core": "^7.29.19",
     "@babel/eslint-parser": "^7.29.17",
     "@babel/eslint-plugin": "^7.29.17",
     "@babel/preset-env": "^7.29.17",
