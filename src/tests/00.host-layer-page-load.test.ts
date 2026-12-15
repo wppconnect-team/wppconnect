@@ -17,7 +17,9 @@
 import * as assert from 'assert';
 import { Page } from 'puppeteer';
 
+import { ExposedFn } from '../api/helpers/exposed.enum';
 import { HostLayer } from '../api/layers/host.layer';
+import { ListenerLayer } from '../api/layers/listener.layer';
 import { Whatsapp } from '../api/whatsapp';
 import {
   InjectionTimeoutError,
@@ -55,6 +57,58 @@ class FakePage {
     return true;
   }
 }
+
+describe('ListenerLayer interface logs', function () {
+  it('logs state transitions and still emits every interface event', async function () {
+    const callbacks = new Map<string, (...args: unknown[]) => void>();
+    const page = new FakePage();
+    page.evaluate = async () => false;
+    const fake = Object.assign(page, {
+      async exposeFunction(
+        name: string,
+        callback: (...args: unknown[]) => void
+      ) {
+        callbacks.set(name, callback);
+      },
+    });
+    class Client extends ListenerLayer {
+      readonly stateLogs: string[] = [];
+
+      protected log(level: string, message: string) {
+        if (level === 'http') this.stateLogs.push(message);
+      }
+
+      async exposeListeners() {
+        await this.afterPageScriptInjected();
+      }
+    }
+
+    const client = new Client(fake as unknown as Page, 'interface-logs');
+    await client.exposeListeners();
+    const emit = callbacks.get(ExposedFn.onInterfaceChange);
+    assert.ok(emit);
+    const received: unknown[] = [];
+    client.onInterfaceChange((state) => received.push(state));
+    const states = [
+      { mode: 'MAIN' },
+      { mode: 'MAIN' },
+      { mode: 'MAIN', displayInfo: 'NORMAL' },
+      { mode: 'SYNCING' },
+      { mode: 'MAIN' },
+    ];
+
+    for (const state of states) emit(state);
+    await Promise.resolve();
+
+    assert.deepStrictEqual(received, states);
+    assert.deepStrictEqual(client.stateLogs, [
+      'Current state: MAIN (undefined)',
+      'Current state: MAIN (NORMAL)',
+      'Current state: SYNCING (undefined)',
+      'Current state: MAIN (undefined)',
+    ]);
+  });
+});
 
 class DelayedInjectionHostLayer extends HostLayer {
   private completeInjection?: () => void;

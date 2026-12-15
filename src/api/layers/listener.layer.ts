@@ -69,9 +69,14 @@ export class ListenerLayer extends ProfileLayer {
     super(page, session, options);
 
     this.listenerEmitter.setMaxListeners(0);
+    let lastInterfaceLog: string | undefined;
 
     this.listenerEmitter.on(ExposedFn.onInterfaceChange, (state) => {
-      this.log('http', `Current state: ${state.mode} (${state.displayInfo})`);
+      const message = `Current state: ${state.mode} (${state.displayInfo})`;
+      if (message === lastInterfaceLog) return;
+
+      lastInterfaceLog = message;
+      this.log('http', message);
     });
     this.listenerEmitter[captureRejectionSymbol] = (
       reason: any,
