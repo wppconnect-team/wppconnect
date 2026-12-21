@@ -19,6 +19,8 @@ Um projeto do ecossistema WPPConnect, mantido pela WPPConnect Team.
 
 [![License: LGPL-3.0-or-later](https://img.shields.io/badge/license-LGPL--3.0--or--later-blue)](./LICENSE.md) [![npm version](https://img.shields.io/npm/v/@wppconnect-team/wppconnect)](https://www.npmjs.com/package/@wppconnect-team/wppconnect) [![CI](https://github.com/wppconnect-team/wppconnect/actions/workflows/build.yml/badge.svg?branch=master)](https://github.com/wppconnect-team/wppconnect/actions/workflows/build.yml) [![Open Collective](https://img.shields.io/badge/Open%20Collective-WPPConnect-blue)](https://opencollective.com/wppconnect)
 
+> **Prefere não manter seu próprio servidor?** O [WPPConnect Cloud](https://cloud.wppconnect.io) hospeda a API de WhatsApp para você, a partir de US$ 9,99 por conexão ao mês.
+
 ## Visão geral
 
 Para desenvolvedores de bots e integrações que querem gerenciar o navegador e o ciclo de vida das sessões na própria aplicação. A WPPConnect combina Puppeteer com a camada de automação no navegador usada pelo ecossistema.
