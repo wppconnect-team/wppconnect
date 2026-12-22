@@ -4,6 +4,8 @@ import { dirname, resolve } from 'node:path';
 const output = resolve('api-docs');
 const base = 'https://wppconnect.io/wppconnect/';
 const redirects = {
+  'media/examples/index.html':
+    'https://github.com/wppconnect-team/wppconnect/tree/master/examples',
   'variables/WAJS.webpack.isInjected.html': 'variables/WAJS.isInjected.html',
   'variables/WAJS.webpack.__debug.html': 'variables/WAJS.loader.__debug.html',
   'variables/WAJS.webpack.webpackRequire.html':
