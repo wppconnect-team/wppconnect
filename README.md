@@ -63,7 +63,7 @@ Pass session and browser options to `create(...)`; see [client creation](docs/ge
 
 - [Installation guide](https://wppconnect.io/docs/tutorial/basics/installation)
 - [API reference](https://wppconnect.io/wppconnect/)
-- [Runnable examples](./examples/)
+- [Runnable examples](https://github.com/wppconnect-team/wppconnect/tree/master/examples)
 - [Retained technical details and acknowledgments](documentation/readme-reference.md)
 
 ## WPPConnect ecosystem
