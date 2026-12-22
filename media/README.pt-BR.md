@@ -63,7 +63,7 @@ Passe as opções de sessão e navegador para `create(...)`; consulte a [criaç�
 
 - [Guia de instalação](https://wppconnect.io/docs/tutorial/basics/installation)
 - [Referência da API](https://wppconnect.io/wppconnect/)
-- [Exemplos executáveis](./examples/)
+- [Exemplos executáveis](https://github.com/wppconnect-team/wppconnect/tree/master/examples)
 - [Detalhes técnicos e agradecimentos preservados](documentation/readme-reference.md)
 
 ## Ecossistema WPPConnect
