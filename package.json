@@ -74,7 +74,7 @@
     "@types/node": "^24.19.4",
     "@types/shelljs": "^0.10.1",
     "@types/tmp": "^0.2.6",
-    "@types/ws": "^8.18.1",
+    "@types/ws": "^8.18.2",
     "babel-loader": "^10.1.1",
     "commitizen": "^4.3.2",
     "concurrently": "^10.0.7",
@@ -126,7 +126,7 @@
     "tmp": "^0.2.7",
     "tree-kill": "^1.2.2",
     "winston": "^3.19.0",
-    "ws": "^8.21.3"
+    "ws": "^8.23.4"
   },
   "overrides": {
     "serialize-javascript": "7.1.5"
