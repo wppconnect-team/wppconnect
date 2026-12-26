@@ -129,7 +129,7 @@
     "ws": "^8.23.4"
   },
   "overrides": {
-    "serialize-javascript": "7.1.5"
+    "serialize-javascript": "7.1.6"
   },
   "optionalDependencies": {
     "@img/sharp-win32-x64": "^0.35.6",
