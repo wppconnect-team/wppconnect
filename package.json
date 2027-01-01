@@ -77,7 +77,7 @@
     "@types/ws": "^8.18.2",
     "babel-loader": "^10.1.1",
     "commitizen": "^4.3.2",
-    "concurrently": "^10.0.7",
+    "concurrently": "^10.1.0",
     "conventional-changelog-cli": "^5.0.0",
     "eslint": "10.16.0",
     "eslint-config-prettier": "^10.1.9",
